@@ -52,3 +52,17 @@ export function getDaysUntil(dateString) {
   const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((targetMidnight - nowMidnight) / (1000 * 60 * 60 * 24));
 }
+
+// Moves a payment date forward by one billing cycle
+export function getNextPaymentDate(dateString, billingCycle) {
+  const next = new Date(dateString);
+  if (billingCycle === 'Weekly') {
+    next.setUTCDate(next.getUTCDate() + 7);
+    return next;
+  }
+  const day = next.getUTCDate();
+  next.setUTCMonth(next.getUTCMonth() + (billingCycle === 'Yearly' ? 12 : 1));
+  // A shorter month overflows (31 Jan becomes 3 Mar), so step back to its last day
+  if (next.getUTCDate() !== day) next.setUTCDate(0);
+  return next;
+}
