@@ -152,23 +152,36 @@ After seeding, sign in on the Login page using:
 
 ## 🏗 Architecture
 
+```mermaid
+flowchart LR
+    UI["React app<br/>(Vite, Tailwind, Chart.js)"] -->|"Axios + JWT"| API["Express REST API"]
+    API --> Auth["JWT auth middleware"]
+    Auth --> Ctrl["Controllers"]
+    Ctrl --> Detector["Anomaly detector"]
+    Ctrl -->|Mongoose| DB[("MongoDB")]
+```
+
+### 📁 Project structure
+
 ```text
-+--------------------------+        HTTP / JSON (Axios + JWT)       +--------------------------+
-|   React Frontend (Vite)  |  <---------------------------------->  |   Express.js REST API    |
-|  - Dashboard & Charts    |                                        |  - Auth Middleware (JWT) |
-|  - Transactions / Budgets|                                        |  - Controllers & Routes  |
-|  - Subscriptions / Alerts|                                        |  - Anomaly Detector (JS) |
-+--------------------------+                                        +------------+-------------+
-                                                                                 |
-                                                                      Mongoose ODM
-                                                                                 |
-                                                                    +------------v-------------+
-                                                                    |     MongoDB Database     |
-                                                                    |  - users                 |
-                                                                    |  - transactions          |
-                                                                    |  - budgets               |
-                                                                    |  - subscriptions         |
-                                                                    +--------------------------+
+SpendSense/
+├── client/                 # React frontend
+│   └── src/
+│       ├── charts/         # Chart.js components
+│       ├── components/     # Layout, cards, dialogs and badges
+│       ├── context/        # Login state and toast messages
+│       ├── pages/          # One file per screen
+│       ├── services/       # Axios setup
+│       └── utils/          # Constants and formatters
+├── server/                 # Express backend
+│   ├── config/             # MongoDB connection
+│   ├── controllers/        # Request handlers
+│   ├── middleware/         # JWT check
+│   ├── models/             # Mongoose schemas
+│   ├── routes/             # API routes
+│   ├── seed/               # Sample data script
+│   └── utils/              # Anomaly detector and currency formatting
+└── .env.example            # Copy to server/.env
 ```
 
 ---
