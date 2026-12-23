@@ -59,68 +59,72 @@ These use the sample data from `npm run seed`.
 
 ## 🚀 Quick start
 
-### Prerequisites
-- **Node.js** (v18 or higher)
-- **npm**
-- **MongoDB** (local MongoDB Community Server or MongoDB Atlas connection URI)
+### 📋 What you need
 
-### Install Dependencies
+- [Node.js](https://nodejs.org/) **20.19+** or **22.12+** (the installed version of Vite needs it)
+- [MongoDB](https://www.mongodb.com/try/download/community) running locally, or a [MongoDB Atlas](https://www.mongodb.com/atlas) connection string
+
+### 1. Clone the project
+
 ```bash
-# Install backend dependencies
-cd server
-npm install
-
-# Install frontend dependencies
-cd ../client
-npm install
+git clone https://github.com/VijethGowdaHS/SpendSense.git
+cd SpendSense
 ```
 
-### Environment Variables
+### 2. Create the environment file
 
-Copy `.env.example` to `server/.env`:
 ```bash
 cp .env.example server/.env
 ```
 
-Example `server/.env`:
-```env
-PORT=5001
-MONGO_URI=mongodb://127.0.0.1:27017/spendsense
-JWT_SECRET=spendsense_super_secret_jwt_key_change_in_production
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
+In the Windows Command Prompt, use `copy .env.example server\.env` instead.
 
-### Run the App
+### 3. Start the backend
 
-Start MongoDB locally (if not already running as a service), then open two terminals:
-
-**Terminal 1 – Start Backend Server:**
 ```bash
 cd server
+npm install
+npm run seed   # optional: loads the demo account
 npm run dev
 ```
-The API server will run on `http://localhost:5001`.
 
-**Terminal 2 – Start Frontend Development Server:**
+The API runs at `http://localhost:5001`. You can check it at [`/api/health`](http://localhost:5001/api/health).
+
+### 4. Start the frontend
+
+Open a second terminal in the project folder:
+
 ```bash
 cd client
+npm install
 npm run dev
 ```
-The React application will open at `http://localhost:5173` (Vite proxies `/api` requests to `http://localhost:5001`).
 
-### Load Sample Data
+Open **http://localhost:5173**. Vite forwards `/api` requests to the backend.
 
-Run the seed script from the `server` directory to populate a ready-to-demo account with 39+ realistic transactions across 5 months, monthly budgets, recurring subscriptions, and 3 deliberate unusual expenses:
+### 🧪 Demo account
 
-```bash
-cd server
-npm run seed
-```
+`npm run seed` creates an account with 41 transactions over 5 months, 4 budgets, 5 subscriptions and 3 deliberate spending spikes.
 
-After seeding, sign in on the Login page using:
-- **Email:** `demo@spendsense.app`
-- **Password:** `demo1234`
+| Email | Password |
+| :--- | :--- |
+| `demo@spendsense.app` | `demo1234` |
+
+> [!NOTE]
+> Running the seed again resets the demo account. Other accounts are not touched.
+
+### 🔧 Environment variables
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `PORT` | `5001` | Port for the API server |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/spendsense` | MongoDB connection string |
+| `JWT_SECRET` | placeholder value | Key that signs login tokens |
+| `JWT_EXPIRES_IN` | `7d` | How long a login lasts |
+| `CLIENT_URL` | `http://localhost:5173` | Frontend address allowed by CORS |
+
+> [!IMPORTANT]
+> Change `JWT_SECRET` to a long random value before you deploy.
 
 ---
 
