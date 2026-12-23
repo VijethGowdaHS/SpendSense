@@ -30,14 +30,18 @@ export function formatDate(dateString) {
   });
 }
 
+// Today in the user's own time zone; toISOString() alone would give the UTC day
+function getTodayInput() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 export function formatDateInput(dateString) {
-  if (!dateString) {
-    return new Date().toISOString().split('T')[0];
-  }
   const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) {
-    return new Date().toISOString().split('T')[0];
-  }
+  if (!dateString || Number.isNaN(date.getTime())) return getTodayInput();
+  // Saved dates are stored as UTC midnight, so they are read back in UTC
   return date.toISOString().split('T')[0];
 }
 
