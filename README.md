@@ -14,7 +14,7 @@
   <img alt="Chart.js" src="https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white">
 </p>
 
-[Features](#-features) • [Quick start](#-quick-start) • [Architecture](#-architecture) • [API](#-api-reference) • [Anomaly detection](#-how-anomaly-detection-works)
+[Features](#-features) • [Screenshots](#-screenshots) • [Quick start](#-quick-start) • [Architecture](#-architecture) • [API](#-api-reference) • [Anomaly detection](#-how-anomaly-detection-works)
 
 </div>
 
@@ -40,6 +40,20 @@ It is made for students and young professionals whose cash, UPI and card payment
 | 🚨 | **Unusual expense alerts** | Flags spending spikes in each category and explains why each one was flagged |
 | 🔐 | **Accounts** | Sign up and log in with JWT and hashed passwords, and each user sees only their own data |
 | 🌍 | **Currencies** | Display amounts in INR ₹ (default), USD $, EUR € or GBP £ |
+
+---
+
+## 📸 Screenshots
+
+These use the sample data from `npm run seed`.
+
+![SpendSense dashboard](docs/screenshots/dashboard.png)
+
+| 🎯 Budgets | 🔁 Subscriptions |
+| :---: | :---: |
+| ![Budgets page](docs/screenshots/budgets.png) | ![Subscriptions page](docs/screenshots/subscriptions.png) |
+| **💳 Transactions** | **📈 Analytics** |
+| ![Transactions page](docs/screenshots/transactions.png) | ![Analytics page](docs/screenshots/analytics.png) |
 
 ---
 
