@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Plus,
   CalendarClock,
+  CheckCircle2,
   Pencil,
   Trash2,
   BellRing,
@@ -15,7 +16,13 @@ import {
   EXPENSE_CATEGORIES,
   SUBSCRIPTION_STATUSES,
 } from '../utils/constants';
-import { formatCurrency, formatDate, formatDateInput, getDaysUntil } from '../utils/formatters';
+import {
+  formatCurrency,
+  formatDate,
+  formatDateInput,
+  getDaysUntil,
+  getNextPaymentDate,
+} from '../utils/formatters';
 import CategoryBadge from '../components/CategoryBadge';
 import ModalDialog from '../components/ModalDialog';
 import EmptyState from '../components/EmptyState';
@@ -133,6 +140,17 @@ export default function Subscriptions() {
       fetchSubscriptions();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to delete subscription.', 'error');
+    }
+  };
+
+  const handleMarkPaid = async (sub) => {
+    try {
+      const nextPaymentDate = getNextPaymentDate(sub.nextPaymentDate, sub.billingCycle);
+      await api.put(`/subscriptions/${sub._id}`, { nextPaymentDate });
+      showToast(`${sub.name} marked as paid. Next payment: ${formatDate(nextPaymentDate)}.`);
+      fetchSubscriptions();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not mark subscription as paid.', 'error');
     }
   };
 
@@ -265,6 +283,7 @@ export default function Subscriptions() {
           {filteredSubs.map((sub) => {
             const days = getDaysUntil(sub.nextPaymentDate);
             const isDueSoon = sub.status === 'Active' && days >= 0 && days <= 7;
+            const isOverdue = sub.status === 'Active' && days < 0;
             const statusClasses = {
               Active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
               Paused: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
@@ -330,14 +349,26 @@ export default function Subscriptions() {
                   <span className="text-slate-400">Next billing</span>
                   <span
                     className={`font-medium ${
-                      isDueSoon ? 'text-blue-300' : 'text-slate-200'
+                      isOverdue ? 'text-rose-300' : isDueSoon ? 'text-blue-300' : 'text-slate-200'
                     }`}
                   >
                     {formatDate(sub.nextPaymentDate)}
                     {isDueSoon &&
                       ` (${days === 0 ? 'Today' : `${days}d left`})`}
+                    {isOverdue && ` (${-days}d overdue)`}
                   </span>
                 </div>
+                {sub.status === 'Active' && days <= 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleMarkPaid(sub)}
+                    aria-label={`Mark ${sub.name} as paid`}
+                    className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Mark as paid</span>
+                  </button>
+                )}
               </div>
             );
           })}
