@@ -13,10 +13,8 @@ function calculateStats(values) {
   }
   const sum = values.reduce((acc, val) => acc + val, 0);
   const average = sum / values.length;
-  const squaredDiffs = values.map((val) => Math.pow(val - average, 2));
-  const variance = squaredDiffs.reduce((acc, val) => acc + val, 0) / values.length;
-  const stdDev = Math.sqrt(variance);
-  return { average, stdDev };
+  const variance = values.reduce((acc, val) => acc + (val - average) ** 2, 0) / values.length;
+  return { average, stdDev: Math.sqrt(variance) };
 }
 
 /**
@@ -50,10 +48,7 @@ function detectAnomalies(expenseTransactions, currency = 'INR') {
   // Group expenses by category
   const grouped = {};
   for (const tx of expenses) {
-    if (!grouped[tx.category]) {
-      grouped[tx.category] = [];
-    }
-    grouped[tx.category].push(tx);
+    (grouped[tx.category] ??= []).push(tx);
   }
 
   const anomalies = [];
@@ -126,7 +121,4 @@ function detectAnomalies(expenseTransactions, currency = 'INR') {
   };
 }
 
-module.exports = {
-  detectAnomalies,
-  MIN_HISTORICAL_TRANSACTIONS,
-};
+module.exports = { detectAnomalies };

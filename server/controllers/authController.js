@@ -14,7 +14,7 @@ async function register(req, res) {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !name.trim() || name.trim().length < 2) {
+    if (!name || name.trim().length < 2) {
       return res.status(400).json({ message: 'Name must be at least 2 characters.' });
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -56,12 +56,7 @@ async function login(req, res) {
     }
 
     const user = await User.findOne({ email: email.trim().toLowerCase() });
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password.' });
-    }
-
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
@@ -91,7 +86,7 @@ async function updateProfile(req, res) {
     }
 
     if (name !== undefined) {
-      if (!name.trim() || name.trim().length < 2) {
+      if (name.trim().length < 2) {
         return res.status(400).json({ message: 'Name must be at least 2 characters.' });
       }
       user.name = name.trim();

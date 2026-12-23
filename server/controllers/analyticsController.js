@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
 const Subscription = require('../models/Subscription');
 const { getBudgetsWithSpending } = require('./budgetController');
@@ -8,7 +7,7 @@ const { detectAnomalies } = require('../utils/anomalyDetector');
 // GET /api/analytics/overview
 async function getOverview(req, res) {
   try {
-    const userId = new mongoose.Types.ObjectId(req.user._id);
+    const userId = req.user._id;
     const now = new Date();
     const currentMonth = now.getMonth() + 1;
     const currentYear = now.getFullYear();
@@ -77,7 +76,7 @@ async function getOverview(req, res) {
 async function getMonthlyAnalytics(req, res) {
   try {
     const monthsCount = Math.min(Math.max(Number(req.query.months) || 6, 1), 24);
-    const userId = new mongoose.Types.ObjectId(req.user._id);
+    const userId = req.user._id;
 
     const now = new Date();
     const startDate = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1), 1);
@@ -109,15 +108,9 @@ async function getMonthlyAnalytics(req, res) {
       const m = d.getMonth() + 1;
       const label = d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
 
-      const incomeRow = agg.find(
-        (r) => r._id.year === y && r._id.month === m && r._id.type === 'Income'
-      );
-      const expenseRow = agg.find(
-        (r) => r._id.year === y && r._id.month === m && r._id.type === 'Expense'
-      );
-
-      const income = incomeRow ? incomeRow.total : 0;
-      const expense = expenseRow ? expenseRow.total : 0;
+      const monthRows = agg.filter((r) => r._id.year === y && r._id.month === m);
+      const income = monthRows.find((r) => r._id.type === 'Income')?.total || 0;
+      const expense = monthRows.find((r) => r._id.type === 'Expense')?.total || 0;
 
       monthly.push({
         year: y,
@@ -138,7 +131,7 @@ async function getMonthlyAnalytics(req, res) {
 // GET /api/analytics/categories
 async function getCategoryAnalytics(req, res) {
   try {
-    const userId = new mongoose.Types.ObjectId(req.user._id);
+    const userId = req.user._id;
     const match = { userId, type: 'Expense' };
 
     if (req.query.month && req.query.year) {

@@ -11,9 +11,7 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
-router.get('/', getSubscriptions);
-router.post('/', createSubscription);
-router.put('/:id', updateSubscription);
-router.delete('/:id', deleteSubscription);
+router.route('/').get(getSubscriptions).post(createSubscription);
+router.route('/:id').put(updateSubscription).delete(deleteSubscription);
 
 module.exports = router;

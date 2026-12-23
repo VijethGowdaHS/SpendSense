@@ -11,9 +11,7 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
-router.get('/', getTransactions);
-router.post('/', createTransaction);
-router.put('/:id', updateTransaction);
-router.delete('/:id', deleteTransaction);
+router.route('/').get(getTransactions).post(createTransaction);
+router.route('/:id').put(updateTransaction).delete(deleteTransaction);
 
 module.exports = router;

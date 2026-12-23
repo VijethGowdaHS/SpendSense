@@ -15,7 +15,7 @@ async function getBudgetsWithSpending(userId, month, year) {
   const spendingAgg = await Transaction.aggregate([
     {
       $match: {
-        userId: new mongoose.Types.ObjectId(userId),
+        userId,
         type: 'Expense',
         date: { $gte: startOfMonth, $lte: endOfMonth },
       },
@@ -28,10 +28,7 @@ async function getBudgetsWithSpending(userId, month, year) {
     },
   ]);
 
-  const spentByCategory = {};
-  for (const row of spendingAgg) {
-    spentByCategory[row._id] = row.spent;
-  }
+  const spentByCategory = Object.fromEntries(spendingAgg.map((row) => [row._id, row.spent]));
 
   return budgets.map((budget) => {
     const spent = spentByCategory[budget.category] || 0;
