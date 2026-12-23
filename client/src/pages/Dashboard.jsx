@@ -5,6 +5,7 @@ import {
   TrendingDown,
   Wallet,
   PiggyBank,
+  HandCoins,
   AlertTriangle,
   CalendarClock,
   ArrowUpRight,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { formatCurrency, formatDate, getMonthProgress } from '../utils/formatters';
 import SummaryCard from '../components/SummaryCard';
 import CategoryBadge from '../components/CategoryBadge';
 import IncomeExpenseBarChart from '../charts/IncomeExpenseBarChart';
@@ -94,6 +95,10 @@ export default function Dashboard() {
 
   const recentTransactions = overview?.recentTransactions || [];
   const budgetOverview = overview?.budgetOverview || [];
+  const { day, daysInMonth } = getMonthProgress();
+  const daysLeft = daysInMonth - day + 1; // Counts today
+  const budgetLeft = budgetOverview.reduce((sum, b) => sum + b.remaining, 0);
+  const safeToSpend = Math.max(0, Math.floor(budgetLeft / daysLeft));
   const upcomingSubscriptions = overview?.upcomingSubscriptions || [];
   const anomalies = anomalyData?.anomalies || [];
 
@@ -117,6 +122,33 @@ export default function Dashboard() {
           <span>Add Transaction</span>
         </Link>
       </div>
+
+      {/* Safe to Spend Today */}
+      <section className="flex items-center gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5">
+        <HandCoins className="h-8 w-8 shrink-0 text-emerald-400" />
+        <div>
+          <h2 className="text-sm font-semibold text-emerald-300">Safe to spend today</h2>
+          {budgetOverview.length === 0 ? (
+            <p className="mt-1 text-sm text-slate-400">
+              <Link to="/budgets" className="font-medium text-violet-400 hover:text-violet-300">
+                Set a budget
+              </Link>{' '}
+              to see how much you can spend each day.
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-2xl font-bold text-white">
+                {formatCurrency(safeToSpend, currency)}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                {budgetLeft > 0
+                  ? `${formatCurrency(budgetLeft, currency)} left in your budgets, ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go including today`
+                  : 'You have used all of your budgets for this month'}
+              </p>
+            </>
+          )}
+        </div>
+      </section>
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

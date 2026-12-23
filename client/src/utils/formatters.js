@@ -66,3 +66,11 @@ export function getNextPaymentDate(dateString, billingCycle) {
   if (next.getUTCDate() !== day) next.setUTCDate(0);
   return next;
 }
+
+export function getMonthProgress() {
+  const now = new Date();
+  return {
+    day: now.getDate(),
+    daysInMonth: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
+  };
+}
