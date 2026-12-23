@@ -126,51 +126,11 @@ async function seedDatabase() {
 
     // Subscriptions (with 2 due within next 7 days!)
     const subscriptions = [
-      {
-        userId,
-        name: 'Netflix Premium',
-        amount: 649,
-        billingCycle: 'Monthly',
-        nextPaymentDate: daysFromNow(2),
-        category: 'Entertainment',
-        status: 'Active',
-      },
-      {
-        userId,
-        name: 'Spotify Duo',
-        amount: 149,
-        billingCycle: 'Monthly',
-        nextPaymentDate: daysFromNow(5),
-        category: 'Entertainment',
-        status: 'Active',
-      },
-      {
-        userId,
-        name: 'Google One 200GB',
-        amount: 210,
-        billingCycle: 'Monthly',
-        nextPaymentDate: daysFromNow(14),
-        category: 'Bills',
-        status: 'Active',
-      },
-      {
-        userId,
-        name: 'Amazon Prime',
-        amount: 1499,
-        billingCycle: 'Yearly',
-        nextPaymentDate: daysFromNow(45),
-        category: 'Shopping',
-        status: 'Active',
-      },
-      {
-        userId,
-        name: 'Cult.fit Gym Pass',
-        amount: 1650,
-        billingCycle: 'Monthly',
-        nextPaymentDate: daysFromNow(20),
-        category: 'Healthcare',
-        status: 'Paused',
-      },
+      { userId, name: 'Netflix Premium', amount: 649, billingCycle: 'Monthly', nextPaymentDate: daysFromNow(2), category: 'Entertainment', status: 'Active' },
+      { userId, name: 'Spotify Duo', amount: 149, billingCycle: 'Monthly', nextPaymentDate: daysFromNow(5), category: 'Entertainment', status: 'Active' },
+      { userId, name: 'Google One 200GB', amount: 210, billingCycle: 'Monthly', nextPaymentDate: daysFromNow(14), category: 'Bills', status: 'Active' },
+      { userId, name: 'Amazon Prime', amount: 1499, billingCycle: 'Yearly', nextPaymentDate: daysFromNow(45), category: 'Shopping', status: 'Active' },
+      { userId, name: 'Cult.fit Gym Pass', amount: 1650, billingCycle: 'Monthly', nextPaymentDate: daysFromNow(20), category: 'Healthcare', status: 'Paused' },
     ];
     await Subscription.insertMany(subscriptions);
 
