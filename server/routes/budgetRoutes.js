@@ -11,9 +11,7 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
-router.get('/', getBudgets);
-router.post('/', createBudget);
-router.put('/:id', updateBudget);
-router.delete('/:id', deleteBudget);
+router.route('/').get(getBudgets).post(createBudget);
+router.route('/:id').put(updateBudget).delete(deleteBudget);
 
 module.exports = router;
