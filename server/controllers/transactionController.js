@@ -26,7 +26,8 @@ async function getTransactions(req, res) {
       }
     }
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      // Escape special characters so the text is matched literally
+      const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       query.$or = [{ title: regex }, { description: regex }, { category: regex }];
     }
 
