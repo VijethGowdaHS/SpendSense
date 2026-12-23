@@ -4,10 +4,13 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { EXPENSE_CATEGORIES, MONTH_NAMES } from '../utils/constants';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, getMonthProgress } from '../utils/formatters';
 import CategoryBadge from '../components/CategoryBadge';
 import ModalDialog from '../components/ModalDialog';
 import EmptyState from '../components/EmptyState';
+
+// Early in the month a single purchase would distort the forecast
+const MIN_FORECAST_DAYS = 7;
 
 export default function Budgets() {
   const { currency } = useAuth();
@@ -127,6 +130,10 @@ export default function Budgets() {
   const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
   const totalRemaining = totalBudgeted - totalSpent;
 
+  const { day, daysInMonth } = getMonthProgress();
+  const showForecast =
+    month === now.getMonth() + 1 && year === now.getFullYear() && day >= MIN_FORECAST_DAYS;
+
   const years = [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1];
 
   return (
@@ -237,6 +244,9 @@ export default function Budgets() {
             const isExceeded = pct >= 100;
             const isWarning = pct >= 80 && pct < 100;
 
+            const forecast = Math.round((budget.spent / day) * daysInMonth);
+            const isHeadingOver = showForecast && forecast > budget.amount;
+
             const barColor = isExceeded
               ? 'bg-rose-500'
               : isWarning
@@ -318,6 +328,18 @@ export default function Budgets() {
                         style={{ width: `${Math.min(pct, 100)}%` }}
                       />
                     </div>
+                    {showForecast && (
+                      <div className="mt-2 flex items-center justify-between text-xs">
+                        <span className="text-slate-400">Month-end forecast</span>
+                        <span
+                          className={`font-semibold ${
+                            isHeadingOver ? 'text-amber-400' : 'text-slate-300'
+                          }`}
+                        >
+                          {formatCurrency(forecast, currency)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -332,6 +354,14 @@ export default function Budgets() {
                     <div className="flex items-center gap-2 text-xs font-medium text-amber-300">
                       <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
                       <span>Warning: Over 80% of monthly budget used.</span>
+                    </div>
+                  ) : isHeadingOver ? (
+                    <div className="flex items-center gap-2 text-xs font-medium text-amber-300">
+                      <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+                      <span>
+                        At this pace you will go over by{' '}
+                        {formatCurrency(forecast - budget.amount, currency)}.
+                      </span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 text-xs text-emerald-400">
